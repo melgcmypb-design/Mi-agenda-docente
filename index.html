@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi agenda docente</title>
 <meta name="theme-color" content="#5c3d2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Handlee&display=swap" rel="stylesheet">
 <style>
-/* Diseño 11: Cuaderno Kraft + Caveat */
+/* Diseño 11: Cuaderno Kraft + Caveat — adaptado a móvil y escritorio */
 :root{
   --bg:#f1e7d8;
   --card:#fbf6ee;
@@ -24,6 +24,8 @@
   --esp:#264653;
   --aprob:#2e7d32;
   --shadow:3px 3px 0px rgba(92,61,46,0.18);
+  --radius:12px;
+  accent-color:var(--acc);
 }
 :root[data-theme="dark"]{
   --bg:#211813;
@@ -39,20 +41,29 @@
   --shadow:3px 3px 0px rgba(0,0,0,0.45);
 }
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{
   margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background-color:var(--bg);
   background-image:repeating-linear-gradient(transparent, transparent 27px, rgba(110,71,48,0.11) 27px, rgba(110,71,48,0.11) 28px);
   color:var(--ink);
   font:15.5px/1.45 'Handlee',cursive;
-  min-height:100vh;
+  overflow-x:clip;
+  caret-color:var(--acc);
+  scrollbar-color:var(--line) transparent;
+  scrollbar-width:thin;
 }
 :root[data-theme="dark"] body{
   background-image:repeating-linear-gradient(transparent, transparent 27px, rgba(212,163,115,0.07) 27px, rgba(212,163,115,0.07) 28px);
 }
-main{max-width:760px;margin:auto;padding:14px 14px 80px}
-h1{font-family:'Caveat',cursive;font-size:38px;line-height:1.05;margin:4px 0 8px;color:var(--ink)}
-h2{font-family:'Caveat',cursive;font-size:28px;line-height:1.1;margin:16px 0 8px;color:var(--acc)}
+::selection{background:var(--acc);color:var(--card)}
+.shell{max-width:1480px;margin:0 auto;padding:0 clamp(12px,3.2vw,28px) calc(64px + env(safe-area-inset-bottom))}
+h1{font-family:'Caveat',cursive;font-size:clamp(32px,8.5vw,44px);line-height:1;margin:0;color:var(--ink);letter-spacing:-0.01em;text-wrap:balance}
+h2{font-family:'Caveat',cursive;font-size:clamp(25px,6vw,32px);line-height:1.1;margin:18px 0 8px;color:var(--acc);text-wrap:balance}
+#app > h2:first-child{margin-top:4px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{
   cursor:pointer;
@@ -60,79 +71,208 @@ button{
   background:var(--card);
   border-radius:10px;
   padding:7px 12px;
-  min-height:38px;
+  min-height:40px;
   box-shadow:var(--shadow);
-  transition:transform .08s ease;
+  touch-action:manipulation;
+  transition:transform .08s ease, border-color .15s ease, background-color .15s ease;
 }
 button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(92,61,46,0.18)}
+:where(button,input,select,textarea,summary,a):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (hover:hover){
+  button:hover{border-color:var(--acc)}
+  .it button.tx:hover{text-decoration:underline;text-underline-offset:3px}
+}
 .pri{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:700}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1;min-width:0}
 .card{
   background:var(--card);
   border:1px solid var(--line);
-  border-radius:12px;
-  padding:12px;
-  margin-bottom:10px;
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:12px;
   box-shadow:var(--shadow);
 }
-.it{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.card.empty{max-width:620px}
+.it{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
 .it:first-child{border-top:0}
 .it button.tx{border:0;background:none;box-shadow:none;text-align:left;padding:0;min-height:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.it-actions{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;padding-left:16px}
 .tag{width:6px;align-self:stretch;border-radius:3px;background:var(--D);flex-shrink:0}
 small{color:var(--mut);display:block;font-size:13px}
-.topbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
-.theme-btn{padding:5px 11px;min-height:34px;font-size:13px;border-radius:999px;white-space:nowrap}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
-.tabs button{white-space:nowrap;flex-shrink:0;font-size:14px;padding:6px 12px}
+.masthead{display:flex;flex-direction:column;gap:8px;padding:10px 0 6px}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+#msg{font-size:12.5px;color:var(--mut);flex:1 1 40px;min-width:36px;overflow-wrap:anywhere;line-height:1.25}
+.theme-btn{padding:5px 11px;min-height:38px;font-size:13px;border-radius:999px;white-space:nowrap}
+.btn-sm{min-height:32px;padding:4px 9px;font-size:12.5px;border-radius:8px;box-shadow:none}
+.layout{display:flex;flex-direction:column}
+.sidebar{display:contents}
+.tabs{
+  order:1;
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:30;
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:8px 2px;
+  margin:0 -2px 8px;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scroll-snap-type:x proximity;
+}
+.tabs button{white-space:nowrap;flex-shrink:0;font-size:14px;padding:7px 13px;min-height:40px;scroll-snap-align:start}
 .tabs button[aria-current="page"],.subs button[aria-pressed="true"]{background:var(--acc);color:var(--card);border-color:var(--acc);font-weight:700}
 .subs{margin-bottom:10px}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(94vw,500px);padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.subs button{font-size:13.5px}
+.notas-rapidas{order:2}
+main{order:3;min-width:0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(94vw,520px);max-height:calc(100dvh - 32px);overflow:auto;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 dialog::backdrop{background:#0008}
-label{display:block;font-size:13px;color:var(--mut);margin-bottom:9px}
-label input,label select,label textarea{display:block;width:100%;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+dialog h2{margin-top:0}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr;gap:4px 8px}
+@media (min-width:560px){.form-grid{grid-template-columns:1fr 1fr}}
 .prog-bar{height:9px;border-radius:999px;background:var(--line);overflow:hidden;margin:6px 0}
 .prog-fill{height:100%;border-radius:999px;background:var(--acc);transition:width .25s ease}
+.card.guia{max-width:840px}
 .guia summary{cursor:pointer;font-weight:700;padding:4px 0;font-size:16px}
 .guia-b{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
-.guia ul,.guia ol{margin:0 0 6px;padding-left:20px}
+.guia ul,.guia ol{margin:0 0 6px;padding-left:20px;max-width:72ch}
 .guia li{margin:4px 0}
 .tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px}
-th,td{border:1px solid var(--line);padding:5px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
 td.nom{text-align:left;font-weight:700;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1}
 .alerta-falta{color:var(--mus);font-weight:700}
 .pdf-frame{width:100%;height:min(68vh,520px);border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);background:var(--bg);margin-right:4px}
 .badge.mus{border-color:var(--mus);color:var(--mus);font-weight:700}
-#msg{font-size:13px;color:var(--mut)}
+@media (min-width:760px){
+  .card.lista{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+    gap:12px;
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    padding:0;
+  }
+  .card.lista > .it{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    gap:6px 10px;
+    padding:12px 14px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .card.lista > .it > .tx{flex:1 1 140px}
+  .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
+  .grid-cards > .card{margin-bottom:0}
+}
+@media (hover:hover) and (min-width:760px){
+  .card.lista > .it:hover{border-color:var(--acc)}
+}
+@media (min-width:1024px){
+  body{font-size:16px}
+  .masthead{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:22px 0 16px}
+  .masthead h1{flex:0 0 auto}
+  .topbar{flex:1;justify-content:flex-end}
+  #msg{flex:0 1 auto;margin-right:auto}
+  .topbar-actions{margin-left:0}
+  .notas-rapidas summary{font-size:15px}
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(24px,3vw,44px);align-items:start}
+  .sidebar{display:flex;flex-direction:column;gap:14px;position:sticky;top:18px;max-height:calc(100dvh - 36px);overflow:auto;padding:2px 4px 8px 0;order:normal}
+  .tabs{position:static;flex-direction:column;gap:4px;overflow:visible;margin:0;padding:0;background:transparent;border:0;order:normal}
+  .tabs button{width:100%;text-align:left;justify-content:flex-start;font-size:15px;padding:9px 14px;min-height:42px;background:transparent;border-color:transparent;box-shadow:none;border-radius:10px}
+  .tabs button[aria-current="page"]{background:var(--acc);color:var(--card);border-color:var(--acc);box-shadow:var(--shadow)}
+  .notas-rapidas{order:normal;margin:0}
+  main{order:normal}
+  h2{margin-top:22px}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+  #app input[type="search"]{max-width:560px}
+}
+@media (hover:hover) and (min-width:1024px){
+  .tabs button:not([aria-current="page"]):hover{background:var(--card);border-color:var(--line)}
+}
+@media (pointer:coarse){
+  button,.theme-btn,.btn-sm,.tabs button{min-height:44px}
+  .it button.tx{min-height:44px;padding:4px 0}
+  input,select,textarea{min-height:44px}
+  summary{min-height:44px;padding-top:11px;padding-bottom:11px}
+}
+@media (max-width:640px){
+  input,select,textarea{font-size:16px!important}
+  .card{padding:12px}
+  .it{padding:10px 0}
+}
+@media (max-width:380px){
+  .topbar{gap:6px}
+  .topbar-actions{gap:5px}
+}
+@media (max-height:500px) and (max-width:1023px){
+  .masthead{flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:4px 0 2px}
+  .masthead h1{font-size:30px}
+  .topbar{flex:1}
+  .tabs{padding:4px 2px;margin-bottom:4px}
+  .notas-rapidas{padding:8px 12px;margin-bottom:8px}
+  .notas-rapidas summary{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 @media print{
   .no-print,.tabs,.topbar,.subs,dialog,details.notas-rapidas{display:none!important}
-  body{background:#fff!important;color:#000!important}
+  body{background:#fff!important;color:#000!important;padding:0}
+  .shell{max-width:none;padding:0}
+  .layout{display:block}
+  .masthead{display:none!important}
   .card,.tbl-wrap{box-shadow:none!important;border:1px solid #999!important}
+  .card.lista{display:block;background:transparent;border:0!important;box-shadow:none!important;padding:0}
+  .card.lista > .it{box-shadow:none!important;border:0!important;border-top:1px solid #999!important;border-radius:0;background:transparent}
+  .card.lista > .it:first-child{border-top:0!important}
+  .it-actions{display:none!important}
+  .card.guia{max-width:none}
 }
 </style>
 </head>
 <body>
-<main>
-  <div class="topbar no-print">
-    <div id="msg" class="sp" role="status">Listo</div>
-    <button id="expBtn" type="button" class="theme-btn">Respaldar</button>
-    <button id="impBtn" type="button" class="theme-btn">Restaurar</button>
-    <input id="impFile" type="file" accept="application/json,.json" style="display:none">
-    <button id="themeBtn" type="button" class="theme-btn">🌙 Oscuro</button>
+<div class="shell">
+  <header class="masthead no-print">
+    <h1>Mi agenda docente</h1>
+    <div class="topbar">
+      <div id="msg" role="status" aria-live="polite">Listo</div>
+      <div class="topbar-actions">
+        <button id="expBtn" type="button" class="theme-btn">Respaldar</button>
+        <button id="impBtn" type="button" class="theme-btn">Restaurar</button>
+        <input id="impFile" type="file" accept="application/json,.json" style="display:none">
+        <button id="themeBtn" type="button" class="theme-btn">🌙 Oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar no-print">
+      <nav class="tabs" id="nav" aria-label="Secciones"></nav>
+      <details class="card notas-rapidas" id="notasRapidasBox">
+        <summary style="cursor:pointer;font-weight:700">📝 Notas rápidas / Pendientes</summary>
+        <textarea id="notasRapidasTxt" rows="3" placeholder="Anotá recordatorios sueltos (ej.: pedir fotocopias, traer flautas, firmar libro matriz)…" style="width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></textarea>
+      </details>
+    </aside>
+    <main>
+      <div id="app"></div>
+    </main>
   </div>
-
-  <h1 class="no-print">Mi agenda docente</h1>
-
-  <details class="card notas-rapidas no-print" id="notasRapidasBox">
-    <summary style="cursor:pointer;font-weight:700">📝 Notas rápidas / Pendientes</summary>
-    <textarea id="notasRapidasTxt" rows="3" placeholder="Anotá recordatorios sueltos (ej.: pedir fotocopias, traer flautas, firmar libro matriz)…" style="width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></textarea>
-  </details>
-
-  <nav class="tabs no-print" id="nav"></nav>
-  <div id="app"></div>
-</main>
+</div>
 
 <dialog id="dlg"><form id="form"></form></dialog>
 <dialog id="pdfDlg" style="width:min(96vw,780px)"></dialog>
@@ -492,7 +632,7 @@ const curName = id => {
   return c ? [c.titulo, c.escuela].filter(Boolean).join(' · ') : '';
 };
 
-const empty = t => el('div', { class: 'card' }, el('small', {}, t));
+const empty = t => el('div', { class: 'card empty' }, el('small', {}, t));
 const addBtn = (k, p = {}, t) => el('button', { class: 'pri no-print', onclick: () => edit(k, null, p) }, t || '+ Agregar');
 
 function persist() {
@@ -538,14 +678,15 @@ function dup(v) {
 }
 
 function itemRow(v, info, extraBtns = []) {
-  return el('div', { class: 'it' },
+  const row = el('div', { class: 'it' },
     el('span', { class: 'tag' }),
     el('button', { class: 'tx sp', onclick: () => edit(v.k, v.id) },
       v.titulo || '(sin título)',
       el('small', {}, info || '')
-    ),
-    ...extraBtns
+    )
   );
+  if (extraBtns.length) row.append(el('div', { class: 'it-actions' }, ...extraBtns));
+  return row;
 }
 
 function downloadCsv(filename, rows) {
@@ -849,12 +990,14 @@ function guiaInclusion() {
   return el('div', {},
     el('h2', {}, 'Inclusión y atención a la diversidad'),
     el('small', { style: 'margin-bottom:10px' }, 'Guía práctica de consulta rápida para el aula y la clase de Música.'),
-    ...items.map(([t, pts]) => el('div', { class: 'card guia' },
-      el('details', {},
-        el('summary', {}, t),
-        el('ul', {}, ...pts.map(p => el('li', {}, p)))
-      )
-    ))
+    el('div', { class: 'grid-cards' },
+      ...items.map(([t, pts]) => el('div', { class: 'card guia' },
+        el('details', {},
+          el('summary', {}, t),
+          el('ul', {}, ...pts.map(p => el('li', {}, p)))
+        )
+      ))
+    )
   );
 }
 
@@ -908,9 +1051,23 @@ const TABS = [
 ];
 
 function render() {
-  $('nav').replaceChildren(...TABS.map(([k, t]) =>
-    el('button', { 'aria-current': curTab === k ? 'page' : 'false', onclick: () => { curTab = k; render(); } }, t)
+  const nav = $('nav');
+  nav.replaceChildren(...TABS.map(([k, t]) =>
+    el('button', {
+      type: 'button',
+      'aria-current': curTab === k ? 'page' : 'false',
+      onclick: () => { curTab = k; render(); window.scrollTo(0, 0); }
+    }, t)
   ));
+  // En móvil la barra de pestañas se desliza: mantener visible la activa.
+  if (nav.scrollWidth > nav.clientWidth) {
+    const active = nav.querySelector('[aria-current="page"]');
+    if (active) {
+      const nr = nav.getBoundingClientRect();
+      const ar = active.getBoundingClientRect();
+      nav.scrollLeft += (ar.left - nr.left) - (nr.width - ar.width) / 2;
+    }
+  }
   const app = $('app');
   app.replaceChildren();
 
@@ -918,7 +1075,7 @@ function render() {
   if (curTab === 'escuela') {
     app.append(addBtn('escuela', {}, '+ Institución'));
     const l = list('escuela');
-    app.append(l.length ? el('div', { class: 'card' }, ...l.map(v => itemRow(v, [v.distrito, v.cue ? 'CUE ' + v.cue : '', v.direccion, v.telefono, v.directivos].filter(Boolean).join(' · ')))) : empty('Cargá los datos y contactos de tus instituciones.'));
+    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => itemRow(v, [v.distrito, v.cue ? 'CUE ' + v.cue : '', v.direccion, v.telefono, v.directivos].filter(Boolean).join(' · ')))) : empty('Cargá los datos y contactos de tus instituciones.'));
     return;
   }
 
@@ -950,7 +1107,7 @@ function render() {
       g.get(n).push(v);
     });
     for (const [n, arr] of g) {
-      app.append(el('h2', {}, n), el('div', { class: 'card' }, ...arr.map(v => itemRow(v, [
+      app.append(el('h2', {}, n), el('div', { class: 'card lista' }, ...arr.map(v => itemRow(v, [
         v.escuela, v.situacion,
         v.cargoDesde ? `${fdate(v.cargoDesde)}${v.cargoHasta ? ' al ' + fdate(v.cargoHasta) : ''}` : '',
         v.cantidadCarga && v.tipoCarga ? `${v.cantidadCarga} ${v.tipoCarga}` : ''
@@ -982,7 +1139,7 @@ function render() {
         desglose ? el('small', {}, desglose) : null
       ));
     }
-    app.append(l.length ? el('div', { class: 'card' }, ...l.map(v => itemRow(v, [v.tipo, fdate(v.fecha) + (v.hasta ? ' al ' + fdate(v.hasta) : ''), v.escuela, v.estado].filter(Boolean).join(' · ')))) : empty('No tenés licencias cargadas.'));
+    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => itemRow(v, [v.tipo, fdate(v.fecha) + (v.hasta ? ' al ' + fdate(v.hasta) : ''), v.escuela, v.estado].filter(Boolean).join(' · ')))) : empty('No tenés licencias cargadas.'));
     return;
   }
 
@@ -999,11 +1156,11 @@ function render() {
       const arr = l.filter(v => v.nivel === n);
       if (!arr.length) continue;
       app.append(el('h2', {}, n));
-      const card = el('div', { class: 'card' });
+      const card = el('div', { class: 'card lista' });
       arr.forEach(v => {
         card.append(itemRow(v, [v.cargo, v.escuela, v.horario].filter(Boolean).join(' · '), [
-          el('button', { type: 'button', style: 'min-height:30px;padding:3px 8px;font-size:12px', onclick: () => openPdf(v, 'planAnualPdf', 'planAnualPdfName', 'Plan. anual') }, v.planAnualPdf ? '📄 Anual' : '+ Anual'),
-          el('button', { type: 'button', style: 'min-height:30px;padding:3px 8px;font-size:12px', onclick: () => openPdf(v, 'planMensualPdf', 'planMensualPdfName', 'Plan. mensual') }, v.planMensualPdf ? '📄 Mensual' : '+ Mensual')
+          el('button', { type: 'button', class: 'btn-sm', onclick: () => openPdf(v, 'planAnualPdf', 'planAnualPdfName', 'Plan. anual') }, v.planAnualPdf ? '📄 Anual' : '+ Anual'),
+          el('button', { type: 'button', class: 'btn-sm', onclick: () => openPdf(v, 'planMensualPdf', 'planMensualPdfName', 'Plan. mensual') }, v.planMensualPdf ? '📄 Mensual' : '+ Mensual')
         ]));
       });
       app.append(card);
@@ -1032,8 +1189,9 @@ function render() {
       if (!porAnio.has(c.anio)) porAnio.set(c.anio, []);
       porAnio.get(c.anio).push(c);
     });
+    const cardsCont = [];
     for (const [anio, arr] of porAnio) {
-      app.append(
+      cardsCont.push(
         el('div', { class: 'card guia' },
           el('details', { open: Boolean(q) },
             el('summary', {}, `${anio} (${arr.length} bloques)`),
@@ -1045,6 +1203,7 @@ function render() {
         )
       );
     }
+    app.append(el('div', { class: 'grid-cards' }, ...cardsCont));
     return;
   }
 
@@ -1065,11 +1224,11 @@ function render() {
       const pName = v.planif && data[v.planif] ? `${data[v.planif].tipo}: ${data[v.planif].titulo}` : '';
       return !q || [v.titulo, v.actividad, v.recursos, curName(v.curso), pName].filter(Boolean).join(' ').toLowerCase().includes(q);
     });
-    app.append(l.length ? el('div', { class: 'card' }, ...l.map(v => {
+    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => {
       const pName = v.planif && data[v.planif] ? `${data[v.planif].tipo}: ${data[v.planif].titulo}` : '';
       return itemRow(v, [fdate(v.fecha), curName(v.curso), pName].filter(Boolean).join(' · '), [
-        el('button', { type: 'button', style: 'min-height:30px;padding:3px 8px;font-size:12px', onclick: () => dup(v) }, '⧉ Duplicar'),
-        el('button', { type: 'button', style: 'min-height:30px;padding:3px 8px;font-size:12px', onclick: () => openPdf(v, 'planPdf', 'planPdfName', 'Planificación') }, v.planPdf ? '📄 PDF' : '+ PDF')
+        el('button', { type: 'button', class: 'btn-sm', onclick: () => dup(v) }, '⧉ Duplicar'),
+        el('button', { type: 'button', class: 'btn-sm', onclick: () => openPdf(v, 'planPdf', 'planPdfName', 'Planificación') }, v.planPdf ? '📄 PDF' : '+ PDF')
       ]);
     })) : empty('No hay clases cargadas.'));
     return;
@@ -1093,9 +1252,9 @@ function render() {
       (planTipoFiltro === 'Todos' || v.tipo === planTipoFiltro) &&
       (!q || [v.titulo, v.tipo, v.notas, curName(v.curso)].filter(Boolean).join(' ').toLowerCase().includes(q))
     );
-    app.append(l.length ? el('div', { class: 'card' }, ...l.map(v => itemRow(v, [v.tipo, fdate(v.fecha), curName(v.curso)].filter(Boolean).join(' · '), [
-      el('button', { type: 'button', style: 'min-height:30px;padding:3px 8px;font-size:12px', onclick: () => dup(v) }, '⧉ Duplicar'),
-      el('button', { type: 'button', style: 'min-height:30px;padding:3px 8px;font-size:12px', onclick: () => openPdf(v, 'pdf', 'pdfName', 'Planificación') }, v.pdf ? '📄 PDF' : '+ PDF')
+    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => itemRow(v, [v.tipo, fdate(v.fecha), curName(v.curso)].filter(Boolean).join(' · '), [
+      el('button', { type: 'button', class: 'btn-sm', onclick: () => dup(v) }, '⧉ Duplicar'),
+      el('button', { type: 'button', class: 'btn-sm', onclick: () => openPdf(v, 'pdf', 'pdfName', 'Planificación') }, v.pdf ? '📄 PDF' : '+ PDF')
     ]))) : empty('No hay planificaciones cargadas.'));
     return;
   }
@@ -1108,7 +1267,7 @@ function render() {
     for (const d of DIAS) {
       const arr = l.filter(v => v.dia === d).sort((a, b) => (a.desde || '').localeCompare(b.desde || ''));
       if (!arr.length) continue;
-      app.append(el('h2', {}, d), el('div', { class: 'card' }, ...arr.map(v => itemRow(v, [v.desde && v.hasta ? v.desde + ' a ' + v.hasta : '', v.escuela, v.cargo].filter(Boolean).join(' · ')))));
+      app.append(el('h2', {}, d), el('div', { class: 'card lista' }, ...arr.map(v => itemRow(v, [v.desde && v.hasta ? v.desde + ' a ' + v.hasta : '', v.escuela, v.cargo].filter(Boolean).join(' · ')))));
     }
     return;
   }
@@ -1124,7 +1283,7 @@ function render() {
       (efemFiltro === 'Música' && (v.paraMusica === 'Sí' || v.categoria === 'Música')) ||
       (efemFiltro === 'Patria / Escolar' && v.categoria === 'Patria / Escolar')
     );
-    app.append(l.length ? el('div', { class: 'card' }, ...l.map(v => itemRow(v, `${fdate(v.fecha)} · ${v.categoria || ''}${v.paraMusica === 'Sí' ? ' · 🎵 Música' : ''}${v.notas ? ' — ' + v.notas : ''}`))) : empty('Sin efemérides.'));
+    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => itemRow(v, `${fdate(v.fecha)} · ${v.categoria || ''}${v.paraMusica === 'Sí' ? ' · 🎵 Música' : ''}${v.notas ? ' — ' + v.notas : ''}`))) : empty('Sin efemérides.'));
     return;
   }
 
@@ -1132,7 +1291,7 @@ function render() {
   if (curTab === 'acto') {
     app.append(guiaProtocolo(), addBtn('acto', { fecha: iso(new Date()) }, '+ Acto / Reunión'));
     const l = list('acto').reverse();
-    app.append(l.length ? el('div', { class: 'card' }, ...l.map(v => itemRow(v, [v.tipo, fdate(v.fecha), v.hora, v.escuela, v.estado].filter(Boolean).join(' · ')))) : empty('No tenés actos ni reuniones cargados.'));
+    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => itemRow(v, [v.tipo, fdate(v.fecha), v.hora, v.escuela, v.estado].filter(Boolean).join(' · ')))) : empty('No tenés actos ni reuniones cargados.'));
     return;
   }
 
@@ -1250,25 +1409,27 @@ function render() {
         return;
       }
 
-      app.append(...segs.map(v => el('div', {
-        class: 'card',
-        style: 'cursor:pointer',
-        onclick: () => edit('segui', v.id)
-      },
-        el('div', { class: 'row', style: 'margin-bottom:6px' },
-          el('strong', { class: 'sp', style: 'font-size:16px' }, v.titulo || '(sin nombre)'),
-          v.periodo ? el('span', { class: 'badge', style: 'font-weight:700' }, v.periodo) : null
-        ),
-        v.curso ? el('small', { style: 'margin-bottom:6px' }, curName(v.curso)) : null,
-        el('div', { style: 'display:flex;flex-wrap:wrap;margin-bottom:4px' },
-          chip('Participación', v.part),
-          chip('Ritmo', v.ritmo),
-          chip('Canto', v.canto),
-          chip('Escucha', v.escucha),
-          chip('Instrumentos', v.instr)
-        ),
-        v.notas ? el('small', { style: 'margin-top:4px;color:var(--ink)' }, v.notas) : null
-      )));
+      app.append(el('div', { class: 'grid-cards' },
+        ...segs.map(v => el('div', {
+          class: 'card',
+          style: 'cursor:pointer',
+          onclick: () => edit('segui', v.id)
+        },
+          el('div', { class: 'row', style: 'margin-bottom:6px' },
+            el('strong', { class: 'sp', style: 'font-size:16px' }, v.titulo || '(sin nombre)'),
+            v.periodo ? el('span', { class: 'badge', style: 'font-weight:700' }, v.periodo) : null
+          ),
+          v.curso ? el('small', { style: 'margin-bottom:6px' }, curName(v.curso)) : null,
+          el('div', { style: 'display:flex;flex-wrap:wrap;margin-bottom:4px' },
+            chip('Participación', v.part),
+            chip('Ritmo', v.ritmo),
+            chip('Canto', v.canto),
+            chip('Escucha', v.escucha),
+            chip('Instrumentos', v.instr)
+          ),
+          v.notas ? el('small', { style: 'margin-top:4px;color:var(--ink)' }, v.notas) : null
+        ))
+      ));
       return;
     }
 
@@ -1325,7 +1486,7 @@ function render() {
           el('td', { style: 'font-weight:700;color:var(--acc)' }, n.nota || '—'),
           el('td', { class: 'no-print' }, el('button', {
             type: 'button',
-            style: 'min-height:28px;padding:2px 8px;font-size:12px',
+            class: 'btn-sm',
             onclick: () => edit('notaAl', n.id)
           }, 'Editar'))
         )))
@@ -1360,7 +1521,7 @@ function render() {
         f.replaceChildren(
           el('h2', {}, `Calificaciones · ${al.titulo}`),
           el('small', { style: 'margin:-4px 0 10px' }, curName(al.curso) || 'Sin curso'),
-          el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' },
+          el('div', { class: 'form-grid' },
             el('label', {}, '1.º Cuat. (Valoración)', el('select', { name: 'c1' }, ...['', 'TEA', 'TEP', 'TED'].map(o => el('option', { value: o, selected: (cf.c1 || '') === o }, o || '—')))),
             el('label', {}, '1.º Cuat. (Nota)', el('input', { name: 'n1', value: cf.n1 || '', placeholder: 'Ej.: 8 / MB' })),
             el('label', {}, '2.º Cuat. (Valoración)', el('select', { name: 'c2' }, ...['', 'TEA', 'TEP', 'TED'].map(o => el('option', { value: o, selected: (cf.c2 || '') === o }, o || '—')))),
@@ -1426,7 +1587,7 @@ function render() {
           el('td', {}, mkSel(al, 'estadoFin', ['', 'Aprobado/a', 'En intensificación', 'Pendiente'])),
           el('td', { class: 'no-print' }, el('button', {
             type: 'button',
-            style: 'min-height:28px;padding:2px 8px;font-size:12px',
+            class: 'btn-sm',
             onclick: () => openCalifDetalle(al)
           }, 'Editar'))
         )))
@@ -1446,10 +1607,10 @@ function render() {
   if (curTab === 'verano') {
     app.append(el('h2', {}, 'Cargos e inscripciones'), addBtn('verano'));
     const c = list('verano');
-    app.append(c.length ? el('div', { class: 'card' }, ...c.map(v => itemRow(v, [v.distrito, v.cargo, v.grupo, fdate(v.fecha), v.estado].filter(Boolean).join(' · ')))) : empty('Cargá tu inscripción o cargo en Zárate o Campana.'));
+    app.append(c.length ? el('div', { class: 'card lista' }, ...c.map(v => itemRow(v, [v.distrito, v.cargo, v.grupo, fdate(v.fecha), v.estado].filter(Boolean).join(' · ')))) : empty('Cargá tu inscripción o cargo en Zárate o Campana.'));
     app.append(el('h2', {}, 'Actividades'), addBtn('veract', { fecha: iso(new Date()) }));
     const va = list('veract').reverse();
-    app.append(va.length ? el('div', { class: 'card' }, ...va.map(v => itemRow(v, [fdate(v.fecha), v.grupo].filter(Boolean).join(' · ')))) : empty('Planificá juegos, canciones y actividades por día.'));
+    app.append(va.length ? el('div', { class: 'card lista' }, ...va.map(v => itemRow(v, [fdate(v.fecha), v.grupo].filter(Boolean).join(' · ')))) : empty('Planificá juegos, canciones y actividades por día.'));
   }
 }
 
