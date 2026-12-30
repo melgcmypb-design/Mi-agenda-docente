@@ -19,6 +19,7 @@ const EV = ['', 'Logrado', 'En proceso', 'Inicia'];
 const PLAN_TIPOS = ['Anual', 'Mensual', 'Secuencia', 'Unidad', 'Proyecto', 'Clase'];
 const STORAGE_KEY = 'mi-agenda-docente';
 const NOTAS_KEY = 'mi-agenda-docente-notas-rapidas';
+const SEED_KEY = 'mi-agenda-docente-ejemplos';
 
 const S = {
   escuela: ['Institución', [
@@ -83,7 +84,7 @@ const S = {
   ]],
   efemeride: ['Efeméride', [
     ['titulo', 'Nombre'],
-    ['fecha', 'Fecha', 'date'],
+    ['fecha', 'Fecha (se repite todos los años)', 'date'],
     ['categoria', 'Categoría', ['Patria / Escolar', 'Música', 'Cultural / Otra']],
     ['paraMusica', '¿Sirve para Música?', ['Sí', 'No']],
     ['notas', 'Ideas de repertorio o actividad', 'area']
@@ -329,6 +330,9 @@ let armed = false;
 const $ = id => document.getElementById(id);
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const fdate = s => s ? s.split('-').reverse().join('/') : '';
+// Efemérides: se repiten cada año, se muestran y ordenan solo por día y mes.
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const diaMes = s => s ? Number(s.slice(8, 10)) + ' de ' + MESES[Number(s.slice(5, 7)) - 1] : '';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 function el(t, a = {}, ...k) {
@@ -367,10 +371,19 @@ function load() {
     data = {};
   }
   let changed = false;
-  for (const [id, v] of Object.entries(SEED_DATA)) {
-    if (!data[id]) { data[id] = v; changed = true; }
+  // Los ejemplos se cargan una sola vez: lo que se borra no vuelve.
+  let yaCargado = false;
+  try {
+    // Si ya había datos guardados, los ejemplos ya se habían cargado antes.
+    yaCargado = !!localStorage.getItem(SEED_KEY) || !!localStorage.getItem(STORAGE_KEY);
+  } catch (e) {}
+  if (!yaCargado) {
+    for (const [id, v] of Object.entries(SEED_DATA)) {
+      if (!data[id]) { data[id] = v; changed = true; }
+    }
   }
   if (changed) persist();
+  try { localStorage.setItem(SEED_KEY, '1'); } catch (e) {}
   const nBox = $('notasRapidasTxt');
   if (nBox) {
     try { nBox.value = localStorage.getItem(NOTAS_KEY) || ''; } catch (e) {}
@@ -1002,8 +1015,8 @@ function render() {
       efemFiltro === 'Todas' ||
       (efemFiltro === 'Música' && (v.paraMusica === 'Sí' || v.categoria === 'Música')) ||
       (efemFiltro === 'Patria / Escolar' && v.categoria === 'Patria / Escolar')
-    );
-    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => itemRow(v, `${fdate(v.fecha)} · ${v.categoria || ''}${v.paraMusica === 'Sí' ? ' · 🎵 Música' : ''}${v.notas ? ' — ' + v.notas : ''}`))) : empty('Sin efemérides.'));
+    ).sort((a, b) => (a.fecha || '').slice(5).localeCompare((b.fecha || '').slice(5)));
+    app.append(l.length ? el('div', { class: 'card lista' }, ...l.map(v => itemRow(v, `${diaMes(v.fecha)} · ${v.categoria || ''}${v.paraMusica === 'Sí' ? ' · 🎵 Música' : ''}${v.notas ? ' — ' + v.notas : ''}`))) : empty('Sin efemérides.'));
     return;
   }
 
